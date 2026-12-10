@@ -1,7 +1,7 @@
 {
   "name": "orscada-final-project",
   "version": "1.0.0",
-  "description": "Interfaz SCADA de supervision para el prototipo Clasificadora Carnica, controlado por PLC Schneider M221 via Modbus TCP",
+  "description": "Interfaz SCADA de supervision para el prototipo de deteccion y clasificacion de metales, controlado por PLC Schneider M221 via Modbus TCP",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
