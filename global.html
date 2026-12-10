@@ -22,7 +22,6 @@
     .pulse-dot.dead{background:var(--alarm);animation:none;}
     @keyframes pLive{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
 
-    /* ─── Canvas del proceso ─── */
     .pcanvas{
       position:relative;width:100%;height:480px;
       background:linear-gradient(180deg,#0c1322,#101828);
@@ -37,7 +36,6 @@
       pointer-events:none;
     }
 
-    /* Cintas */
     .ch{position:absolute;top:140px;left:50px;width:480px;height:54px;background:linear-gradient(180deg,#3d4a5c,#2d3748);border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.3);}
     .cv{position:absolute;top:174px;left:400px;width:54px;height:230px;background:linear-gradient(90deg,#3d4a5c,#2d3748);border-radius:8px;box-shadow:4px 0 12px rgba(0,0,0,.3);}
     .bh{position:absolute;top:14px;left:10px;right:10px;height:26px;border-radius:4px;
@@ -49,41 +47,32 @@
     .bv.on{animation:rV .7s linear infinite;}
     @keyframes rV{to{background-position:0 28px;}}
 
-    /* Rodillos */
     .rod{position:absolute;background:#546378;border-radius:4px;z-index:2;}
 
-    /* Sensor */
     .sns{position:absolute;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;
       font-weight:800;font-size:12px;color:#fff;z-index:10;opacity:.3;border:2px solid transparent;
       box-shadow:inset 0 1px 0 rgba(255,255,255,.08);}
 
-    /* Label */
     .lb{position:absolute;font-size:10px;color:#3d4f6a;font-weight:700;letter-spacing:.4px;white-space:nowrap;text-transform:uppercase;}
 
-    /* Selenoide */
     .solg{position:absolute;z-index:10;display:flex;flex-direction:column;align-items:center;gap:1px;}
     .solb{width:18px;border-radius:4px;background:#3d4a5c;}
     .solp{width:24px;height:7px;background:#7a8ba0;border-radius:3px;}
 
-    /* Pieza */
     .piece{position:absolute;width:26px;height:32px;border-radius:5px;z-index:20;pointer-events:none;opacity:0;}
 
-    /* Bins */
     .bin{position:absolute;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;
       font-size:10px;font-weight:800;border:2px dashed;letter-spacing:.3px;}
 
-    /* Cargador */
     .loader{position:absolute;top:130px;left:30px;width:28px;height:54px;
       background:linear-gradient(180deg,#4a5568,#374151);border-radius:6px 0 0 6px;z-index:3;
       display:flex;align-items:center;justify-content:center;border:1px solid #556270;border-right:none;}
     .loader span{transition:color .2s, text-shadow .2s;}
     .loader.activo span{color:#22d3ee;text-shadow:0 0 12px rgba(34,211,238,.8);}
 
-    /* "Bump" para resaltar un número que cambió */
     @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
     .bump{animation:bump .3s ease;}
 
-    /* Canvas en estado de fallo */
     .pcanvas{transition:border-color .3s;}
     .pcanvas.alarmado{border-color:#ef4444;box-shadow:0 0 24px rgba(239,68,68,.15);}
 
@@ -94,7 +83,6 @@
 </head>
 <body class="p-4">
 
-  <!-- HEADER -->
   <header class="panel px-5 py-3 mb-4 flex items-center justify-between">
     <div class="flex items-center gap-4">
       <h1 class="text-xl font-extrabold text-cyan-400 tracking-tight">SCADA</h1>
@@ -110,7 +98,6 @@
     </div>
   </header>
 
-  <!-- KPIs -->
   <div class="grid grid-cols-3 gap-4 mb-4">
     <div class="panel p-4 text-center">
       <div id="kpiTotal" class="text-3xl font-bold text-cyan-300 mono">0</div>
@@ -128,17 +115,14 @@
 
   <div class="grid grid-cols-1 xl:grid-cols-4 gap-4">
 
-    <!-- PROCESO (3 cols) -->
     <div class="xl:col-span-3 panel p-4">
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-xs font-bold text-slate-400 tracking-widest">PROCESO EN TIEMPO REAL</h2>
         <span id="etiquetaHora" class="text-[10px] mono text-slate-600"></span>
       </div>
       <div class="pcanvas" id="canvas">
-        <!-- Cargador -->
         <div class="loader" id="cargador"><span style="font-size:16px;color:#94a3b8;">&#9654;</span></div>
 
-        <!-- CINTA 1 horizontal -->
         <div class="ch">
           <div class="bh" id="cinta1"></div>
           <div class="rod" style="width:14px;height:50px;top:2px;left:3px;"></div>
@@ -146,7 +130,6 @@
         </div>
         <div class="lb" style="top:200px;left:55px">Cinta 1 — %Q0.0</div>
 
-        <!-- CINTA 2 vertical -->
         <div class="cv">
           <div class="bv" id="cinta2"></div>
           <div class="rod" style="width:50px;height:14px;top:3px;left:2px;"></div>
@@ -154,48 +137,39 @@
         </div>
         <div class="lb" style="top:178px;left:462px">Cinta 2<br>%Q0.1</div>
 
-        <!-- Sensor Óptico -->
         <div class="sns" id="sOptico" style="top:104px;left:170px;background:#2563eb;">O</div>
         <div class="lb" style="top:92px;left:160px">S. Óptico — I0.1</div>
 
-        <!-- Sensor Inductivo -->
         <div class="sns" id="sInductivo" style="top:104px;left:310px;background:#7c3aed;">I</div>
         <div class="lb" style="top:92px;left:296px">S. Inductivo — I0.2</div>
 
-        <!-- Sensor Final -->
         <div class="sns" id="sFinal" style="top:386px;left:410px;background:#d97706;">F</div>
         <div class="lb" style="top:392px;left:448px">S. Final — I0.3</div>
 
-        <!-- Selenoide 1 -->
         <div class="solg" style="top:198px;left:385px;">
           <div class="solb" id="cuerpoSol1" style="height:38px;"></div>
           <div class="solp" id="pistonSol1"></div>
         </div>
         <div class="lb" style="top:240px;left:380px">Sel.1 — Q0.2</div>
 
-        <!-- Selenoide 2 -->
         <div class="solg" style="top:290px;left:385px;">
           <div class="solb" id="cuerpoSol2" style="height:38px;"></div>
           <div class="solp" id="pistonSol2"></div>
         </div>
         <div class="lb" style="top:332px;left:380px">Sel.2 — Q0.3</div>
 
-        <!-- Contenedor Metal -->
         <div class="bin" id="contMetal" style="top:120px;right:40px;width:80px;height:55px;background:rgba(127,29,29,.25);border-color:#ef4444;">
           <span style="color:#f87171;">METAL</span>
           <span id="contadorMetal" style="color:#fca5a5;font-size:13px;" class="mono">0</span>
         </div>
 
-        <!-- Contenedor No Metal -->
         <div class="bin" id="contNoMetal" style="top:420px;left:390px;width:80px;height:50px;background:rgba(30,64,175,.2);border-color:#3b82f6;">
           <span style="color:#60a5fa;">NO METAL</span>
           <span id="contadorNoMetal" style="color:#93c5fd;font-size:13px;" class="mono">0</span>
         </div>
 
-        <!-- Pieza -->
         <div class="piece" id="pieza"></div>
 
-        <!-- Info pie -->
         <div class="lb" style="bottom:10px;left:16px;color:#2d3f58">
           GIRO: <span id="giroDireccion" style="color:#22d3ee">NORMAL</span> &nbsp;·&nbsp;
           ESTADO: <span id="giroEstado" style="color:#10b981">OK</span>
@@ -203,7 +177,6 @@
       </div>
     </div>
 
-    <!-- PANEL DERECHO (1 col) -->
     <div class="space-y-4">
       <div class="panel p-4">
         <h2 class="text-[10px] font-bold text-slate-500 mb-3 tracking-widest">ENTRADAS</h2>
@@ -239,7 +212,6 @@
     </div>
   </div>
 
-  <!-- LOG -->
   <div class="panel p-4 mt-4">
     <h2 class="text-[10px] font-bold text-slate-500 mb-2 tracking-widest">LOG DE EVENTOS</h2>
     <div id="logEventos" class="text-[11px] mono text-slate-500 max-h-32 overflow-y-auto space-y-0.5"></div>
@@ -247,25 +219,22 @@
 
 <script>
 (function () {
-  // Devuelve el elemento del HTML que tiene ese id
   const obtenerElemento = (id) => document.getElementById(id);
 
   const pieza = obtenerElemento('pieza');
 
-  // Estado de la pantalla
-  let datosAnteriores = {};           // lectura anterior del PLC (para detectar cambios)
-  let estabaConectado = null;        // conexión en la lectura anterior
-  let alertaInversionMostrada = false;   // para no repetir la alerta de inversión
-  let alertaDesconexionMostrada = false; // para no repetir la alerta de desconexión
-  let totalPiezas = 0;              // piezas detectadas por el sensor óptico
-  let piezasMetal = 0;              // piezas detectadas por el sensor inductivo
-  let esMetal = false;              // si la pieza actual es metálica
-  let animacionPieza = null;        // animación en curso (o null)
-  let posicionPieza = 'inicio';    // punto del proceso donde está la pieza
-  let animando = false;            // si hay una animación en curso
-  let fallasConsecutivas = 0;     // consultas fallidas al servidor
+  let datosAnteriores = {};
+  let estabaConectado = null;
+  let alertaInversionMostrada = false;
+  let alertaDesconexionMostrada = false;
+  let totalPiezas = 0;
+  let piezasMetal = 0;
+  let esMetal = false;
+  let animacionPieza = null;
+  let posicionPieza = 'inicio';
+  let animando = false;
+  let fallasConsecutivas = 0;
 
-  // Posiciones (en píxeles) de cada punto del proceso dentro del canvas
   const POSICIONES = {
     inicio:      { top: 150, left: 10  },
     entrada:     { top: 150, left: 80  },
@@ -279,14 +248,11 @@
     contNoMetal: { top: 440, left: 414 }
   };
 
-  // Dice si ya llegó al menos una lectura del PLC
   function hayLecturaAnterior() {
     return Object.keys(datosAnteriores).length > 0;
   }
 
-  // Animación de la pieza
 
-  // Pinta la pieza de rojo si es metal o azul si no lo es
   function pintarPieza(metal) {
     if (metal) {
       pieza.style.background = 'linear-gradient(135deg,#f87171,#dc2626)';
@@ -299,7 +265,6 @@
     }
   }
 
-  // Corta la animación en curso de la pieza
   function cancelarAnimacion() {
     if (animacionPieza !== null) {
       animacionPieza.kill();
@@ -308,7 +273,6 @@
     animando = false;
   }
 
-  // Mueve la pieza hasta una posición del proceso
   function moverPieza(nombrePosicion, duracion) {
     const destino = POSICIONES[nombrePosicion];
     if (!destino) {
@@ -323,14 +287,13 @@
       top: destino.top,
       left: destino.left,
       opacity: 1,
-      rotate: '+=90', // la pieza gira un poco en cada tramo, como rodando
+      rotate: '+=90',
       duration: duracion || 0.3,
       ease: 'power2.out',
       onComplete: () => { animando = false; }
     });
   }
 
-  // Manda la pieza al contenedor de metal o de no metal
   function enviarAContenedor(metal) {
     cancelarAnimacion();
     animando = true;
@@ -342,7 +305,6 @@
       .to(pieza, { top: destino.top, left: destino.left, duration: 0.35, ease: 'power2.in' })
       .to(pieza, { opacity: 0, scale: 0.4, duration: 0.2, ease: 'power1.in' })
       .call(() => {
-        // Flash del contenedor al recibir la pieza
         gsap.fromTo(contenedor,
           { filter: 'brightness(1.8)', borderStyle: 'solid' },
           { filter: 'brightness(1)', borderStyle: 'dashed', duration: 0.5 });
@@ -353,16 +315,13 @@
       });
   }
 
-  // Oculta la pieza (cuando no hay ninguna en el proceso)
   function ocultarPieza() {
     cancelarAnimacion();
     gsap.to(pieza, { opacity: 0, duration: 0.15 });
     posicionPieza = 'inicio';
   }
 
-  // Sensores y selenoides
 
-  // Resalta un sensor cuando está activado
   function resaltarSensor(sensor, activado) {
     if (activado) {
       gsap.to(sensor, { opacity: 1, borderColor: 'rgba(255,255,255,0.6)', boxShadow: '0 0 20px currentColor', duration: 0.12 });
@@ -371,7 +330,6 @@
     }
   }
 
-  // Anima el cuerpo y el pistón de un selenoide
   function animarSelenoide(cuerpo, piston, activado) {
     if (activado) {
       gsap.to(cuerpo, { background: '#10b981', boxShadow: '0 0 14px rgba(16,185,129,.4)', duration: 0.12 });
@@ -382,9 +340,7 @@
     }
   }
 
-  // Paneles de la pantalla
 
-  // Prende o apaga un LED del panel de entradas/salidas
   function actualizarLed(idLed, encendido) {
     const led = obtenerElemento(idLed);
     if (!led) {
@@ -398,7 +354,6 @@
     }
   }
 
-  // Muestra ON u OFF en el panel de actuadores
   function actualizarEstadoActuador(idEstado, encendido) {
     const estado = obtenerElemento(idEstado);
     if (!estado) {
@@ -413,7 +368,6 @@
     }
   }
 
-  // Agrega una línea al log de eventos
   function registrarEvento(mensaje, claseColor) {
     const hora = new Date().toLocaleTimeString('es-UY', { hour12: false });
     const linea = document.createElement('div');
@@ -422,21 +376,17 @@
     const log = obtenerElemento('logEventos');
     log.prepend(linea);
 
-    // Si el log pasa de 80 líneas, borro las más viejas
     while (log.children.length > 80) {
       log.lastChild.remove();
     }
   }
 
-  // Agranda un número por un momento para que se note que cambió
   function resaltarCambio(elemento) {
     elemento.classList.remove('bump');
-    // Fuerzo al navegador a reiniciar la animación
     void elemento.offsetWidth;
     elemento.classList.add('bump');
   }
 
-  // Actualiza los contadores de piezas de la pantalla
   function actualizarContadores() {
     const piezasNoMetal = Math.max(0, totalPiezas - piezasMetal);
 
@@ -446,7 +396,6 @@
     const contadorMetal = obtenerElemento('contadorMetal');
     const contadorNoMetal = obtenerElemento('contadorNoMetal');
 
-    // Si un número cambió, lo agrando un momento
     if (kpiTotal.textContent !== String(totalPiezas)) {
       resaltarCambio(kpiTotal);
     }
@@ -470,9 +419,7 @@
     contadorNoMetal.textContent = piezasNoMetal;
   }
 
-  // Alertas
 
-  // Alerta cuando el PLC activa la inversión de giro (una sola vez)
   function alertaInversion(activada) {
     if (activada && !alertaInversionMostrada) {
       alertaInversionMostrada = true;
@@ -494,7 +441,6 @@
     }
   }
 
-  // Alerta cuando se pierde comunicación con el PLC (una sola vez)
   function alertaDesconexion() {
     if (alertaDesconexionMostrada) {
       return;
@@ -512,9 +458,7 @@
     });
   }
 
-  // Actualización de la pantalla con los datos del PLC
 
-  // Muestra el estado de conexión con el PLC en la cabecera
   function actualizarEstadoConexion(datos) {
     const conectado = datos.connected;
     const pulso = obtenerElemento('pulsoConexion');
@@ -524,7 +468,6 @@
     textoEstado.textContent = conectado ? 'PLC EN LÍNEA' : 'DESCONECTADO';
     textoEstado.className = 'font-semibold text-xs ' + (conectado ? 'text-green-400' : 'text-red-400');
 
-    // Si el PLC estaba en línea y se cortó, aviso al usuario
     if (estabaConectado === true && !conectado) {
       alertaDesconexion();
     }
@@ -533,7 +476,6 @@
     }
     estabaConectado = conectado;
 
-    // Hora de la última lectura
     if (datos.ts) {
       obtenerElemento('etiquetaHora').textContent = new Date(datos.ts).toLocaleTimeString('es-UY', { hour12: false });
     } else {
@@ -541,7 +483,6 @@
     }
   }
 
-  // Prende o apaga los LEDs de entradas y salidas
   function actualizarLeds(datos) {
     actualizarLed('ledI00', datos.I0_0);
     actualizarLed('ledI01', datos.I0_1);
@@ -558,12 +499,10 @@
     actualizarLed('ledQ06', datos.Q0_6);
   }
 
-  // Anima las cintas y actualiza el estado ON/OFF de los actuadores
   function actualizarActuadores(datos) {
     obtenerElemento('cinta1').classList.toggle('on', !!datos.Q0_0);
     obtenerElemento('cinta2').classList.toggle('on', !!datos.Q0_1);
 
-    // La flecha del cargador se enciende cuando entra una pieza nueva
     obtenerElemento('cargador').classList.toggle('activo', !!datos.I0_0);
 
     actualizarEstadoActuador('stC1', datos.Q0_0);
@@ -572,7 +511,6 @@
     actualizarEstadoActuador('stS2', datos.Q0_3);
   }
 
-  // Resalta los sensores activados y anima los selenoides
   function actualizarSensores(datos) {
     resaltarSensor(obtenerElemento('sOptico'), !!datos.I0_1);
     resaltarSensor(obtenerElemento('sInductivo'), !!datos.I0_2);
@@ -582,7 +520,6 @@
     animarSelenoide(obtenerElemento('cuerpoSol2'), obtenerElemento('pistonSol2'), !!datos.Q0_3);
   }
 
-  // Cuenta una pieza cuando se activa el sensor óptico o el inductivo
   function contarPiezas(datos) {
     if (!hayLecturaAnterior()) {
       return;
@@ -597,44 +534,37 @@
     }
   }
 
-  // Decide dónde dibujar la pieza según sensores y salidas
   function actualizarPieza(datos) {
-    // Si el sensor inductivo está activo, la pieza actual es metálica
     if (datos.I0_2) {
       esMetal = true;
     }
     pintarPieza(esMetal);
 
     if (datos.I0_3) {
-      // Sensor final: la pieza llegó al final de la cinta 2
       if (posicionPieza !== 'final') {
         moverPieza('final', 0.3);
       }
       return;
     }
     if (datos.Q0_2) {
-      // Selenoide 1: la pieza baja por la primera salida
       if (posicionPieza !== 'salida1' && posicionPieza !== 'salida2') {
         moverPieza('salida1', 0.25);
       }
       return;
     }
     if (datos.I0_2) {
-      // Sensor inductivo: la pieza pasa por ese punto
       if (posicionPieza !== 'inductivo') {
         moverPieza('inductivo', 0.3);
       }
       return;
     }
     if (datos.I0_1) {
-      // Sensor óptico: la pieza pasa por ese punto
       if (posicionPieza !== 'optico') {
         moverPieza('optico', 0.3);
       }
       return;
     }
     if (datos.I0_0) {
-      // Señal de entrada: entra una pieza nueva al proceso
       esMetal = false;
       pintarPieza(false);
       if (posicionPieza !== 'entrada') {
@@ -643,7 +573,6 @@
       return;
     }
 
-    // Cuando un sensor se suelta, la pieza sale hacia su contenedor
     if (hayLecturaAnterior() && !animando) {
       if (datosAnteriores.I0_2 && !datos.I0_2 && esMetal) {
         enviarAContenedor(true);
@@ -655,13 +584,11 @@
       }
     }
 
-    // Si no hay ninguna pieza en el proceso, la oculto
     if (!animando && posicionPieza !== 'inicio') {
       ocultarPieza();
     }
   }
 
-  // Muestra el sentido de giro y el estado general del sistema
   function actualizarGiro(datos) {
     const giroDireccion = obtenerElemento('giroDireccion');
     giroDireccion.textContent = datos.Q0_4 ? 'INVERTIDO' : 'NORMAL';
@@ -671,11 +598,9 @@
     giroEstado.textContent = datos.Q0_6 ? 'OK' : 'FALLO';
     giroEstado.style.color = datos.Q0_6 ? '#10b981' : '#ef4444';
 
-    // Si el sistema está en FALLO, el borde del proceso se marca en rojo
     obtenerElemento('canvas').classList.toggle('alarmado', !datos.Q0_6);
   }
 
-  // Registra en el log los cambios de sensores y salidas
   function registrarEventos(datos) {
     if (!hayLecturaAnterior()) {
       return;
@@ -712,7 +637,6 @@
     }
   }
 
-  // Actualiza toda la pantalla con la última lectura del PLC
   function actualizarPantalla(datos) {
     actualizarEstadoConexion(datos);
     actualizarLeds(datos);
@@ -724,13 +648,10 @@
     actualizarGiro(datos);
     registrarEventos(datos);
 
-    // Guardo la lectura para comparar en la próxima vuelta
     datosAnteriores = { ...datos };
   }
 
-  // Consulta al servidor
 
-  // Pide el estado del PLC al servidor y actualiza la pantalla
   async function consultarServidor() {
     try {
       const respuesta = await fetch('/api/plc');
@@ -738,13 +659,11 @@
       fallasConsecutivas = 0;
       actualizarPantalla(datos);
     } catch (error) {
-      // El servidor no respondió
       fallasConsecutivas++;
       obtenerElemento('pulsoConexion').className = 'pulse-dot dead';
       obtenerElemento('textoEstado').textContent = 'SIN CONEXIÓN';
       obtenerElemento('textoEstado').className = 'font-semibold text-xs text-red-400';
 
-      // Después de 3 fallas seguidas, aviso que se perdió la conexión
       if (fallasConsecutivas >= 3 && estabaConectado !== false) {
         estabaConectado = false;
         alertaDesconexion();
@@ -752,14 +671,11 @@
     }
   }
 
-  // Arranque
 
-  // Reloj de la cabecera
   function actualizarReloj() {
     obtenerElemento('reloj').textContent = new Date().toLocaleString('es-UY');
   }
 
-  // La pieza arranca oculta en el cargador
   gsap.set(pieza, { top: POSICIONES.inicio.top, left: POSICIONES.inicio.left, opacity: 0 });
 
   setInterval(actualizarReloj, 1000);

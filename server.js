@@ -1,30 +1,23 @@
-// Servidor del SCADA - Proyecto final de automatización industrial
-// Se conecta al PLC M221 por Modbus TCP y sirve la pantalla global.html
-
 const express = require('express');
 const ModbusRTU = require('modbus-serial');
 
-// Dirección del PLC en la red local
 const IP_PLC = '192.168.1.10';
 const PUERTO_MODBUS = 502;
 
 const app = express();
 const cliente = new ModbusRTU();
 
-// Sirve los archivos de la carpeta (global.html, etc.)
 app.use(express.json());
 app.use(express.static(__dirname));
 
 let plcConectado = false;
 
-// Última lectura de entradas y salidas del PLC
 let datosPlc = {
     I0_0: false, I0_1: false, I0_2: false, I0_3: false, I0_4: false,
     Q0_0: false, Q0_1: false, Q0_2: false, Q0_3: false,
     Q0_4: false, Q0_5: false, Q0_6: false
 };
 
-// Intenta conectarse al PLC. Si falla, reintenta cada 3 segundos.
 function conectar() {
     console.log('Conectando al PLC ' + IP_PLC + ':' + PUERTO_MODBUS + ' ...');
 
@@ -42,8 +35,6 @@ function conectar() {
         });
 }
 
-// Lee las entradas y salidas del PLC por Modbus.
-// Las entradas %I y salidas %Q del M221 se leen como coils desde la dirección 10.
 function leerPlc() {
     if (!plcConectado) {
         return;
@@ -67,12 +58,10 @@ function leerPlc() {
     });
 }
 
-// La pantalla consulta este endpoint cada 300 milisegundos
 app.get('/api/plc', (pedido, respuesta) => {
     respuesta.json({ connected: plcConectado, ts: Date.now(), ...datosPlc });
 });
 
-// Arranque: conecto el PLC y empiezo a leerlo cada 200 milisegundos
 conectar();
 setInterval(leerPlc, 200);
 
