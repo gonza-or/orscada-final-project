@@ -1,8 +1,8 @@
-# ORSCADA - Clasificadora Cárnica
+# ORSCADA - Detección y Clasificación de Metales
 
-Interfaz SCADA para supervisar en tiempo real un prototipo de clasificación automática
-controlado por un PLC Schneider M221. El prototipo forma parte del proyecto final de la
-Tecnicatura en Instrumentación y Control Industrial.
+Interfaz SCADA para supervisar en tiempo real un prototipo de detección y clasificación
+de metales controlado por un PLC Schneider M221. El prototipo forma parte del proyecto
+final de la Tecnicatura en Instrumentación y Control Industrial.
 
 Autores: Gonzalo Ortiz, Anthony Suárez, Diego Gómez
 
