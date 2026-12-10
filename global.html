@@ -252,7 +252,7 @@
 
   const pieza = obtenerElemento('pieza');
 
-  // ─── Estado de la pantalla ───
+  // Estado de la pantalla
   let datosAnteriores = {};           // lectura anterior del PLC (para detectar cambios)
   let estabaConectado = null;        // conexión en la lectura anterior
   let alertaInversionMostrada = false;   // para no repetir la alerta de inversión
@@ -284,7 +284,7 @@
     return Object.keys(datosAnteriores).length > 0;
   }
 
-  // ─── Animación de la pieza ───
+  // Animación de la pieza
 
   // Pinta la pieza de rojo si es metal o azul si no lo es
   function pintarPieza(metal) {
@@ -360,7 +360,7 @@
     posicionPieza = 'inicio';
   }
 
-  // ─── Sensores y selenoides ───
+  // Sensores y selenoides
 
   // Resalta un sensor cuando está activado
   function resaltarSensor(sensor, activado) {
@@ -382,7 +382,7 @@
     }
   }
 
-  // ─── Paneles de la pantalla ───
+  // Paneles de la pantalla
 
   // Prende o apaga un LED del panel de entradas/salidas
   function actualizarLed(idLed, encendido) {
@@ -428,7 +428,7 @@
     }
   }
 
-  // Hace un pequeño "bump" en un número para destacar que cambió
+  // Agranda un número por un momento para que se note que cambió
   function resaltarCambio(elemento) {
     elemento.classList.remove('bump');
     // Fuerzo al navegador a reiniciar la animación
@@ -446,7 +446,7 @@
     const contadorMetal = obtenerElemento('contadorMetal');
     const contadorNoMetal = obtenerElemento('contadorNoMetal');
 
-    // Si un número cambió, lo destaco con el bump
+    // Si un número cambió, lo agrando un momento
     if (kpiTotal.textContent !== String(totalPiezas)) {
       resaltarCambio(kpiTotal);
     }
@@ -470,7 +470,7 @@
     contadorNoMetal.textContent = piezasNoMetal;
   }
 
-  // ─── Alertas ───
+  // Alertas
 
   // Alerta cuando el PLC activa la inversión de giro (una sola vez)
   function alertaInversion(activada) {
@@ -512,7 +512,7 @@
     });
   }
 
-  // ─── Actualización de la pantalla con los datos del PLC ───
+  // Actualización de la pantalla con los datos del PLC
 
   // Muestra el estado de conexión con el PLC en la cabecera
   function actualizarEstadoConexion(datos) {
@@ -728,7 +728,7 @@
     datosAnteriores = { ...datos };
   }
 
-  // ─── Consulta al servidor ───
+  // Consulta al servidor
 
   // Pide el estado del PLC al servidor y actualiza la pantalla
   async function consultarServidor() {
@@ -752,7 +752,7 @@
     }
   }
 
-  // ─── Arranque ───
+  // Arranque
 
   // Reloj de la cabecera
   function actualizarReloj() {
