@@ -1,0 +1,5 @@
+# Dependencias instaladas por npm
+node_modules/
+
+# Copia de seguridad local de los archivos originales
+copia_original/
