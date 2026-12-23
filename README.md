@@ -26,8 +26,20 @@ solo lectura: no manda comandos ni modifica variables del PLC.
 
 ## Cómo funciona
 
-El navegador consulta al servidor cada 300 ms, y el servidor lee el PLC cada 200 ms.
-Si la comunicación se corta, el servidor reintenta solo cada 3 segundos.
+El navegador consulta al servidor cada 300 ms, y el servidor lee el PLC cada 200 ms,
+esperando a que termine cada lectura antes de lanzar la siguiente.
+Si la comunicación se corta, el servidor cierra la conexión anterior y reintenta
+solo cada 3 segundos.
+
+Mientras no hay una lectura válida, la pantalla muestra `SIN DATOS` en el estado
+y deja los LEDs y actuadores sin valor. No marca `FALLO` ni el borde de alarma
+hasta que el PLC está en línea y `%Q0.6` indica un fallo real.
+
+Los contadores de piezas se calculan en el navegador a partir de los flancos de
+los sensores óptico e inductivo, con un antirrebote corto, y se guardan en el
+almacenamiento local de esa pantalla. No son contadores del PLC: si se recarga
+la página se conservan en el mismo navegador; en otro navegador empiezan de cero.
+Los pulsos que ocurren mientras no hay comunicación pueden no contarse.
 
 ## Tabla de E/S del PLC
 
@@ -46,6 +58,16 @@ Si la comunicación se corta, el servidor reintenta solo cada 3 segundos.
 | %Q0.5 | INVERSION_1 | Inversión de giro de cinta |
 | %Q0.6 | ESTADO_OK | Flag de estado para el subsistema neumático |
 
+El servidor no lee las bobinas Modbus con la misma numeración que `%I0.x` / `%Q0.x`.
+Hace una lectura de 17 bobinas a partir de la dirección 10:
+
+- entradas: bobinas 10 a 14, que la pantalla muestra como `%I0.0` a `%I0.4`
+- salidas: bobinas 20 a 26, que la pantalla muestra como `%Q0.0` a `%Q0.6`
+
+El programa del PLC no está en este repositorio, así que aquí solo se documenta
+el mapeo que usa `server.js`. La indicación de giro invertido de la pantalla
+sigue mirando `%Q0.4`.
+
 ## Cómo ejecutarlo
 
 Requisitos: Node.js instalado y el PLC M221 accesible en la red.
@@ -56,13 +78,18 @@ Requisitos: Node.js instalado y el PLC M221 accesible en la red.
 Después abrir en el navegador: http://localhost:3000/global.html
 
 La IP del PLC está en la constante IP_PLC de server.js (por defecto 192.168.1.10,
-puerto Modbus 502). Si el PLC no está conectado, el servidor igual arranca y la
-pantalla queda en estado "DESCONECTADO" hasta que aparezca.
+puerto Modbus 502). También se pueden usar las variables de entorno `IP_PLC`,
+`PUERTO_MODBUS` y `PUERTO_WEB`. Si el PLC no está conectado, el servidor igual
+arranca y la pantalla queda en estado "DESCONECTADO" hasta que aparezca.
+
+Las librerías de la pantalla (Tailwind, SweetAlert2, GSAP y las fuentes) están
+incluidas en `public/vendor`, así que la interfaz puede arrancar sin internet.
 
 ## Archivos
 
-- global.html: pantalla SCADA (HTML, CSS y JavaScript)
-- server.js: servidor que lee el PLC por Modbus TCP y sirve la pantalla
+- public/global.html: pantalla SCADA (HTML, CSS y JavaScript)
+- public/vendor: librerías y fuentes locales de la pantalla
+- server.js: servidor que lee el PLC por Modbus TCP y sirve solo la carpeta `public`
 - package.json: dependencias y script de arranque
 
 ## Alcance
