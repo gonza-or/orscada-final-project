@@ -4,10 +4,10 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>SCADA — Detección y Clasificación de Metales</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/fonts/fonts.css">
+  <script src="/vendor/tailwind.js"></script>
+  <script src="/vendor/sweetalert2.all.min.js"></script>
+  <script src="/vendor/gsap.min.js"></script>
   <style>
     :root{--bg:#0a0f1a;--panel:#0d1424;--grid:#1a2236;--ok:#10b981;--warn:#f59e0b;--alarm:#ef4444;}
     *{margin:0;padding:0;box-sizing:border-box;font-variant-numeric:tabular-nums;}
@@ -17,6 +17,7 @@
     .led{width:12px;height:12px;border-radius:3px;flex-shrink:0;transition:all .2s;}
     .led-off{background:#283040;box-shadow:none;}
     .led-on{background:var(--ok);box-shadow:0 0 8px rgba(16,185,129,.5);}
+    .led-sin-datos{background:#1a2230;box-shadow:none;opacity:.45;}
     .pulse-dot{width:8px;height:8px;border-radius:50%;}
     .pulse-dot.live{background:var(--ok);animation:pLive 1s ease infinite;}
     .pulse-dot.dead{background:var(--alarm);animation:none;}
@@ -73,8 +74,9 @@
     @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
     .bump{animation:bump .3s ease;}
 
-    .pcanvas{transition:border-color .3s;}
+    .pcanvas{transition:border-color .3s, opacity .3s;}
     .pcanvas.alarmado{border-color:#ef4444;box-shadow:0 0 24px rgba(239,68,68,.15);}
+    .pcanvas.sin-datos{opacity:.72;}
 
     .swal-dark{background:#1e293b!important;color:#e2e8f0!important;}
     .swal-dark .swal2-title{color:#f87171!important;}
@@ -171,8 +173,8 @@
         <div class="piece" id="pieza"></div>
 
         <div class="lb" style="bottom:10px;left:16px;color:#2d3f58">
-          GIRO: <span id="giroDireccion" style="color:#22d3ee">NORMAL</span> &nbsp;·&nbsp;
-          ESTADO: <span id="giroEstado" style="color:#10b981">OK</span>
+          GIRO: <span id="giroDireccion" style="color:#64748b">—</span> &nbsp;·&nbsp;
+          ESTADO: <span id="giroEstado" style="color:#64748b">SIN DATOS</span>
         </div>
       </div>
     </div>
@@ -229,7 +231,10 @@
   let alertaDesconexionMostrada = false;
   let totalPiezas = 0;
   let piezasMetal = 0;
+  let ultimoConteoOptico = 0;
+  let ultimoConteoMetal = 0;
   let esMetal = false;
+  let piezaMetalPendiente = false;
   let animacionPieza = null;
   let posicionPieza = 'inicio';
   let animando = false;
@@ -346,12 +351,21 @@
     if (!led) {
       return;
     }
-    led.classList.remove('led-on', 'led-off');
+    led.classList.remove('led-on', 'led-off', 'led-sin-datos');
     if (encendido) {
       led.classList.add('led-on');
     } else {
       led.classList.add('led-off');
     }
+  }
+
+  function marcarLedSinDatos(idLed) {
+    const led = obtenerElemento(idLed);
+    if (!led) {
+      return;
+    }
+    led.classList.remove('led-on', 'led-off');
+    led.classList.add('led-sin-datos');
   }
 
   function actualizarEstadoActuador(idEstado, encendido) {
@@ -387,6 +401,30 @@
     elemento.classList.add('bump');
   }
 
+  function guardarContadores() {
+    try {
+      localStorage.setItem('orscada.totalPiezas', String(totalPiezas));
+      localStorage.setItem('orscada.piezasMetal', String(piezasMetal));
+    } catch (error) {
+      // El almacenamiento local puede no estar disponible.
+    }
+  }
+
+  function cargarContadores() {
+    try {
+      const totalGuardado = Number(localStorage.getItem('orscada.totalPiezas'));
+      const metalGuardado = Number(localStorage.getItem('orscada.piezasMetal'));
+      if (Number.isFinite(totalGuardado) && totalGuardado >= 0) {
+        totalPiezas = totalGuardado;
+      }
+      if (Number.isFinite(metalGuardado) && metalGuardado >= 0) {
+        piezasMetal = metalGuardado;
+      }
+    } catch (error) {
+      // Si no hay almacenamiento, los contadores arrancan en 0.
+    }
+  }
+
   function actualizarContadores() {
     const piezasNoMetal = Math.max(0, totalPiezas - piezasMetal);
 
@@ -417,6 +455,7 @@
     kpiNoMetal.textContent = piezasNoMetal;
     contadorMetal.textContent = piezasMetal;
     contadorNoMetal.textContent = piezasNoMetal;
+    guardarContadores();
   }
 
 
@@ -483,6 +522,42 @@
     }
   }
 
+  function mostrarSinDatos() {
+    const idsLeds = [
+      'ledI00', 'ledI01', 'ledI02', 'ledI03', 'ledI04',
+      'ledQ00', 'ledQ01', 'ledQ02', 'ledQ03', 'ledQ04', 'ledQ05', 'ledQ06'
+    ];
+    idsLeds.forEach(marcarLedSinDatos);
+
+    obtenerElemento('cinta1').classList.remove('on');
+    obtenerElemento('cinta2').classList.remove('on');
+    obtenerElemento('cargador').classList.remove('activo');
+
+    ['stC1', 'stC2', 'stS1', 'stS2'].forEach((idEstado) => {
+      const estado = obtenerElemento(idEstado);
+      estado.textContent = '—';
+      estado.className = 'text-sm font-bold text-slate-600';
+    });
+
+    resaltarSensor(obtenerElemento('sOptico'), false);
+    resaltarSensor(obtenerElemento('sInductivo'), false);
+    resaltarSensor(obtenerElemento('sFinal'), false);
+    animarSelenoide(obtenerElemento('cuerpoSol1'), obtenerElemento('pistonSol1'), false);
+    animarSelenoide(obtenerElemento('cuerpoSol2'), obtenerElemento('pistonSol2'), false);
+
+    const giroDireccion = obtenerElemento('giroDireccion');
+    giroDireccion.textContent = '—';
+    giroDireccion.style.color = '#64748b';
+
+    const giroEstado = obtenerElemento('giroEstado');
+    giroEstado.textContent = 'SIN DATOS';
+    giroEstado.style.color = '#64748b';
+
+    const canvas = obtenerElemento('canvas');
+    canvas.classList.remove('alarmado');
+    canvas.classList.add('sin-datos');
+  }
+
   function actualizarLeds(datos) {
     actualizarLed('ledI00', datos.I0_0);
     actualizarLed('ledI01', datos.I0_1);
@@ -524,11 +599,17 @@
     if (!hayLecturaAnterior()) {
       return;
     }
-    if (datos.I0_1 && !datosAnteriores.I0_1) {
+
+    const ahora = Date.now();
+    const antirreboteMs = 400;
+
+    if (datos.I0_1 && !datosAnteriores.I0_1 && ahora - ultimoConteoOptico >= antirreboteMs) {
+      ultimoConteoOptico = ahora;
       totalPiezas++;
       registrarEvento('Sensor óptico → pieza detectada (total: ' + totalPiezas + ')', 'text-blue-400');
     }
-    if (datos.I0_2 && !datosAnteriores.I0_2) {
+    if (datos.I0_2 && !datosAnteriores.I0_2 && ahora - ultimoConteoMetal >= antirreboteMs) {
+      ultimoConteoMetal = ahora;
       piezasMetal++;
       registrarEvento('Sensor inductivo → METAL (metal: ' + piezasMetal + ')', 'text-purple-400');
     }
@@ -539,6 +620,16 @@
       esMetal = true;
     }
     pintarPieza(esMetal);
+
+    if (hayLecturaAnterior() && datosAnteriores.I0_2 && !datos.I0_2 && esMetal) {
+      piezaMetalPendiente = true;
+    }
+
+    if (piezaMetalPendiente) {
+      enviarAContenedor(true);
+      piezaMetalPendiente = false;
+      return;
+    }
 
     if (datos.I0_3) {
       if (posicionPieza !== 'final') {
@@ -566,6 +657,7 @@
     }
     if (datos.I0_0) {
       esMetal = false;
+      piezaMetalPendiente = false;
       pintarPieza(false);
       if (posicionPieza !== 'entrada') {
         moverPieza('entrada', 0.25);
@@ -574,10 +666,6 @@
     }
 
     if (hayLecturaAnterior() && !animando) {
-      if (datosAnteriores.I0_2 && !datos.I0_2 && esMetal) {
-        enviarAContenedor(true);
-        return;
-      }
       if (datosAnteriores.I0_3 && !datos.I0_3) {
         enviarAContenedor(esMetal);
         return;
@@ -590,6 +678,14 @@
   }
 
   function actualizarGiro(datos) {
+    const canvas = obtenerElemento('canvas');
+    canvas.classList.remove('sin-datos');
+
+    if (!datos.connected) {
+      mostrarSinDatos();
+      return;
+    }
+
     const giroDireccion = obtenerElemento('giroDireccion');
     giroDireccion.textContent = datos.Q0_4 ? 'INVERTIDO' : 'NORMAL';
     giroDireccion.style.color = datos.Q0_4 ? '#fbbf24' : '#22d3ee';
@@ -598,7 +694,7 @@
     giroEstado.textContent = datos.Q0_6 ? 'OK' : 'FALLO';
     giroEstado.style.color = datos.Q0_6 ? '#10b981' : '#ef4444';
 
-    obtenerElemento('canvas').classList.toggle('alarmado', !datos.Q0_6);
+    canvas.classList.toggle('alarmado', !datos.Q0_6);
   }
 
   function registrarEventos(datos) {
@@ -639,6 +735,15 @@
 
   function actualizarPantalla(datos) {
     actualizarEstadoConexion(datos);
+
+    if (!datos.connected) {
+      mostrarSinDatos();
+      actualizarContadores();
+      datosAnteriores = {};
+      piezaMetalPendiente = false;
+      return;
+    }
+
     actualizarLeds(datos);
     actualizarActuadores(datos);
     actualizarSensores(datos);
@@ -664,6 +769,8 @@
       obtenerElemento('textoEstado').textContent = 'SIN CONEXIÓN';
       obtenerElemento('textoEstado').className = 'font-semibold text-xs text-red-400';
 
+      mostrarSinDatos();
+
       if (fallasConsecutivas >= 3 && estabaConectado !== false) {
         estabaConectado = false;
         alertaDesconexion();
@@ -676,7 +783,13 @@
     obtenerElemento('reloj').textContent = new Date().toLocaleString('es-UY');
   }
 
-  gsap.set(pieza, { top: POSICIONES.inicio.top, left: POSICIONES.inicio.left, opacity: 0 });
+  cargarContadores();
+  actualizarContadores();
+  mostrarSinDatos();
+
+  if (typeof gsap !== 'undefined') {
+    gsap.set(pieza, { top: POSICIONES.inicio.top, left: POSICIONES.inicio.left, opacity: 0 });
+  }
 
   setInterval(actualizarReloj, 1000);
   setInterval(consultarServidor, 300);
